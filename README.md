@@ -60,6 +60,12 @@ Configuration : `%APPDATA%\DeckPC\config.json` (le nom du dossier est conservé 
 - Luminosité : portables / écrans intégrés seulement.
 - Pas de clavier virtuel intégré : utiliser le clavier tactile de Windows.
 
+## Téléchargement
+
+Récupère `DeckTouch.exe` dans l'onglet [Releases](../../releases/latest). C'est une version portable : tu le lances directement, sans installation.
+
+> **Avertissement Windows** : l'exe n'est pas signé, donc SmartScreen peut afficher « Windows a protégé votre ordinateur » au premier lancement. Clique sur **Informations complémentaires**, puis sur **Exécuter quand même**. Le code source est entièrement visible dans ce dépôt._
+
 ## Licence
 
 [MIT](LICENSE). Les composants tiers gardent leur propre licence (voir Crédits).
