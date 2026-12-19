@@ -1,0 +1,9 @@
+node_modules/
+dist/
+DeckPC.exe
+DeckTouch.exe
+deckpc.log
+*.log
+config.json
+spotify.json
+.env
