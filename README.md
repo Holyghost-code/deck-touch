@@ -64,7 +64,7 @@ Configuration : `%APPDATA%\DeckPC\config.json` (le nom du dossier est conservé 
 
 Récupère `DeckTouch.exe` dans l'onglet [Releases](../../releases/latest). C'est une version portable : tu le lances directement, sans installation.
 
-> **Avertissement Windows** : l'exe n'est pas signé, donc SmartScreen peut afficher « Windows a protégé votre ordinateur » au premier lancement. Clique sur **Informations complémentaires**, puis sur **Exécuter quand même**. Le code source est entièrement visible dans ce dépôt._
+> **Avertissement Windows** : l'exe n'est pas signé, donc SmartScreen peut afficher « Windows a protégé votre ordinateur » au premier lancement. Clique sur **Informations complémentaires**, puis sur **Exécuter quand même**. Le code source est entièrement visible dans ce dépôt.
 
 ## Licence
 
