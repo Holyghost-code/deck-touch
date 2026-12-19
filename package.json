@@ -1,0 +1,62 @@
+{
+  "name": "deckpc",
+  "version": "1.0.0",
+  "license": "MIT",
+  "description": "Interface tactile de gestion de PC façon Steam Deck",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable"
+  },
+  "dependencies": {
+    "systeminformation": "^5.23.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0",
+    "rcedit": "^4.0.1"
+  },
+  "build": {
+    "appId": "local.deckpc",
+    "productName": "Deck Touch",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "wavelink.js",
+      "renderer/**",
+      "package.json",
+      "monitor.js",
+      "icons.js",
+      "widgets.js",
+      "spotify.js",
+      "scan.js",
+      "procs.js",
+      "keys.js",
+      "build/icon.png"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": "portable",
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "DeckTouch.exe"
+    },
+    "extraResources": [
+      {
+        "from": "lhm",
+        "to": "lhm"
+      },
+      {
+        "from": "media.ps1",
+        "to": "media.ps1"
+      }
+    ],
+    "afterPack": "afterPack.js"
+  },
+  "author": "Deck Touch"
+}

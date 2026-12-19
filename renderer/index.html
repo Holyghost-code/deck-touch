@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: blob: https://*.scdn.co">
+<title>Deck Touch</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="logo"><img src="logo.png" alt="">Deck Touch</div>
+  <div id="clock" class="clock"></div>
+  <button id="btnScreen" class="chip">🖥️ Écran</button>
+  <button id="btnProfile" class="chip">🎭 Profils</button>
+  <button id="btnBg" class="chip">🎨 Fond</button>
+  <button id="btnEdit" class="chip">✏️ Éditer</button>
+  <button id="btnSys" class="chip gear" aria-label="Système" title="Système">⚙️</button>
+</header>
+
+<main>
+  <section id="tab-launcher" class="tab active">
+    <div id="pagebar" class="pagebar"></div>
+    <div id="editbar" class="editbar">
+      <button type="button" id="ebAdd" class="chip">＋ Ajouter une app</button>
+      <button type="button" id="ebDetect" class="chip">🔍 Détecter mes apps</button>
+      <span class="ebhint">Glisse les tuiles où tu veux, comme les icônes du bureau.</span>
+    </div>
+    <div id="pages" class="pages"></div>
+    <div id="pagedots" class="pagedots"></div>
+  </section>
+
+  <section id="tab-system" class="tab">
+    <div class="panel">
+      <h2>Écran d'affichage <small>(choisis l'écran tactile)</small></h2>
+      <div id="displays" class="row"></div>
+    </div>
+    <div class="panel">
+      <h2>Volume</h2>
+      <div class="row">
+        <button class="big" data-sys="volDown">🔉 −</button>
+        <button class="big" data-sys="mute">🔇 Muet</button>
+        <button class="big" data-sys="volUp">🔊 +</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Audio par périphérique <small>(Wave XLR, casque…)</small></h2>
+      <p class="hint" id="audioMsg"></p>
+      <div id="audioDevices" class="row"></div>
+      <div class="row" style="margin-top:14px">
+        <div style="flex:1;min-width:260px"><small>Volume sortie</small><input id="volOut" type="range" min="0" max="100" value="50"></div>
+        <div style="flex:1;min-width:260px"><small>Gain / volume micro</small><input id="volMic" type="range" min="0" max="100" value="80"></div>
+      </div>
+      <div class="row">
+        <button class="big" id="muteOut">🔇 Muet sortie</button>
+        <button class="big" id="muteMic">🎙️ Muet micro</button>
+        <button class="big" id="audioRefresh">↻ Actualiser</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Luminosité <small>(écrans intégrés)</small></h2>
+      <input id="bright" type="range" min="0" max="100" value="60">
+    </div>
+    <div class="panel">
+      <h2>Alimentation</h2>
+      <div class="row">
+        <button class="big" data-sys="lock">🔒 Verrouiller</button>
+        <button class="big" data-sys="sleep">🌙 Veille</button>
+        <button class="big danger" data-sys="restart" data-confirm="Redémarrer le PC ?">🔄 Redémarrer</button>
+        <button class="big danger" data-sys="shutdown" data-confirm="Éteindre le PC ?">⏻ Éteindre</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Configuration <small>(sauvegarde avant un changement de PC ou GitHub)</small></h2>
+      <div class="row">
+        <button class="big" id="cfgExport">⬇️ Exporter</button>
+        <button class="big" id="cfgImport">⬆️ Importer</button>
+        <input type="file" id="cfgFile" accept=".json,application/json" hidden>
+      </div>
+      <p class="hint" id="cfgMsg"></p>
+    </div>
+    <div class="panel">
+      <h2>Deck Touch</h2>
+      <div class="row">
+        <button class="big" data-sys="kioskExit" data-confirm="Fermer Deck Touch ?">✖ Quitter l'app</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-mixer" class="tab">
+    <p class="hint" id="mixMsg"></p>
+    <div id="strips" class="strips"></div>
+    <div id="mixExtras" class="mixextras"></div>
+  </section>
+
+  <section id="tab-monitor" class="tab">
+    <div id="mon" class="mon"></div>
+  </section>
+
+  <section id="tab-macros" class="tab">
+    <div id="mpagebar" class="pagebar"></div>
+    <div id="meditbar" class="editbar">
+      <button type="button" id="mebAdd" class="chip">＋ Ajouter une macro</button>
+      <span class="ebhint">Une macro peut enchaîner plusieurs étapes : commande, raccourci clavier, pause, app.</span>
+    </div>
+    <div id="mpages" class="pages"></div>
+    <div id="mpagedots" class="pagedots"></div>
+  </section>
+</main>
+
+<nav>
+  <button class="navbtn active" data-tab="launcher">🎮<span>Lanceur</span></button>
+  <button class="navbtn" data-tab="mixer">🎚️<span>Mixeur</span></button>
+  <button class="navbtn" data-tab="monitor"><svg class="navico" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="68" fill="none" stroke="#1a9fff" stroke-width="22" stroke-linecap="round" stroke-dasharray="320 107" transform="rotate(135 100 100)"/><circle cx="100" cy="100" r="40" fill="none" stroke="#34d399" stroke-width="18" stroke-linecap="round" stroke-dasharray="175 76" transform="rotate(135 100 100)"/><circle cx="100" cy="100" r="11" fill="#fff"/></svg><span>Monitoring</span></button>
+  <button class="navbtn" data-tab="macros">⚡<span>Macros</span></button>
+</nav>
+
+<div id="modal" class="modal hidden">
+  <form id="modalForm" class="dialog">
+    <h3 id="modalTitle">Ajouter</h3>
+    <div class="fld" id="fTypeRow"><span>Type</span>
+      <div id="fType" class="sizes">
+        <button type="button" data-type="app">🎮 App / jeu</button>
+        <button type="button" data-type="weather">☀️ Météo</button>
+        <button type="button" data-type="media">🎵 Musique</button>
+        <button type="button" data-type="spotify">🟢 Spotify</button>
+        <button type="button" data-type="monitor">📊 Mini-monitoring</button>
+        <button type="button" data-type="clock">🕒 Horloge</button>
+        <button type="button" data-type="calendar">📅 Calendrier</button>
+        <button type="button" data-type="volume">🔊 Volume PC</button>
+        <button type="button" data-type="wavelink">🎚️ Wave Link</button>
+      </div>
+    </div>
+    <label>Nom <input id="fName" required></label>
+    <label>Icône (emoji) <input id="fIcon" maxlength="4" value="⭐"></label>
+    <label><span id="fTargetLabel">Cible</span> <input id="fTarget" required></label>
+    <p class="hint" id="fHint"></p>
+    <div class="fld" id="fStepsRow" style="display:none"><span>Étapes (dans l'ordre)</span>
+      <div id="fSteps" class="steps"></div>
+      <div class="sizes" id="fStepAdd">
+        <button type="button" data-add="cmd">＋ Commande</button>
+        <button type="button" data-add="keys">＋ Raccourci clavier</button>
+        <button type="button" data-add="app">＋ App / lien</button>
+        <button type="button" data-add="wait">＋ Pause</button>
+      </div>
+    </div>
+    <label class="chk" id="fOfficialRow"><input type="checkbox" id="fOfficial" checked> <span>Icône officielle de l'app (automatique)</span></label>
+    <div class="fld"><span>Couleur</span><div id="fColors" class="swatches"></div></div>
+    <div class="fld"><span>Taille</span>
+      <div id="fSizes" class="sizes">
+        <button type="button" data-size="1x1">Petite</button>
+        <button type="button" data-size="2x1">Large</button>
+        <button type="button" data-size="1x2">Haute</button>
+        <button type="button" data-size="2x2">Grande</button>
+        <button type="button" data-size="3x2">Très large</button>
+        <button type="button" data-size="4x2">Panoramique</button>
+        <button type="button" data-size="2x3">Très haute</button>
+      </div>
+    </div>
+    <div class="row">
+      <button type="button" class="big" id="fCancel">Annuler</button>
+      <button type="submit" class="big primary">Valider</button>
+    </div>
+  </form>
+</div>
+
+<div id="bgModal" class="modal hidden">
+  <div class="dialog" style="max-height:92vh;overflow-y:auto">
+    <h3>Arrière-plan</h3>
+    <div class="fld"><span>Couleur</span><div id="bgColors" class="swatches"></div></div>
+    <div class="fld"><span>Couleur personnalisée</span><input type="color" id="bgCustom" value="#0e1117"></div>
+    <div class="fld"><span>Image</span>
+      <div class="sizes">
+        <button type="button" id="bgPick">📁 Choisir une image</button>
+        <button type="button" id="bgNoImg">Retirer l'image</button>
+      </div>
+      <input type="file" id="bgFile" accept="image/*" hidden>
+    </div>
+    <div class="fld" id="bgDimRow"><span>Assombrir l'image : <b id="bgDimVal">35</b> %</span><input type="range" id="bgDim" min="0" max="85" value="35"></div>
+    <div class="fld"><span>Fond des tuiles</span><div id="tlColors" class="swatches"></div></div>
+    <div class="fld"><span>Opacité des tuiles : <b id="tlOpVal">100</b> %</span><input type="range" id="tlOp" min="0" max="100" value="100"></div>
+    <div class="fld"><span>Flou derrière les tuiles : <b id="tlBlurVal">0</b> px</span><input type="range" id="tlBlur" min="0" max="30" value="0"></div>
+    <div class="fld"><span>Couleur d'accent</span><div id="acColors" class="swatches"></div></div>
+    <div class="fld"><span>Écran de veille (sans toucher l'écran)</span><div id="svOpts" class="sizes"></div></div>
+    <div class="row"><button type="button" class="big" id="bgReset">Réinitialiser</button><button type="button" class="big primary" id="bgClose">Fermer</button></div>
+  </div>
+</div>
+
+<div id="spModal" class="modal hidden">
+  <div class="dialog">
+    <h3>Connexion à Spotify</h3>
+    <div id="spSteps" class="sp-steps">
+      <p><b>1.</b> Ouvre <b>developer.spotify.com/dashboard</b> sur ton PC, connecte-toi puis clique sur « Create app ».</p>
+      <p><b>2.</b> Dans « Redirect URIs », ajoute exactement :</p>
+      <div class="sp-uri" id="spRedirect">http://127.0.0.1:8888/callback</div>
+      <p><b>3.</b> Coche « Web API », enregistre, puis copie le <b>Client ID</b> ici :</p>
+    </div>
+    <label>Client ID <input id="spClientId" maxlength="40" placeholder="32 caractères" autocomplete="off"></label>
+    <p class="hint" id="spMsg"></p>
+    <p class="hint">Spotify Premium est requis sur le compte propriétaire de l'app. La connexion s'ouvre dans ton navigateur.</p>
+    <div class="row">
+      <button type="button" class="big" id="spClose">Fermer</button>
+      <button type="button" class="big" id="spLogout">Déconnecter</button>
+      <button type="button" class="big primary" id="spLogin">Se connecter</button>
+    </div>
+  </div>
+</div>
+
+<div id="fdView" class="modal hidden">
+  <div class="fdbox">
+    <div class="fdhead"><h3 id="fdTitle">Dossier</h3><button type="button" class="chip" id="fdClose">✕ Fermer</button></div>
+    <div id="fdGrid" class="grid fdview fdgrid"></div>
+    <p class="hint">Appui long sur une app : la sortir du dossier ou la supprimer.</p>
+  </div>
+</div>
+
+<div id="fdModal" class="modal hidden">
+  <form id="fdForm" class="dialog">
+    <h3>Dossier</h3>
+    <label class="fld">Nom <input id="fdName" autocomplete="off" maxlength="30"></label>
+    <div class="row"><button type="button" class="big" id="fdDissolve">Dissoudre le dossier</button></div>
+    <div class="row"><button type="button" class="big" id="fdCancel">Annuler</button><button type="submit" class="big primary">OK</button></div>
+  </form>
+</div>
+
+<div id="pgModal" class="modal hidden">
+  <form id="pgForm" class="dialog">
+    <h3 id="pgTitle">Nouvelle page</h3>
+    <div id="pgPresets" class="row" style="flex-wrap:wrap;gap:8px"></div>
+    <label class="fld">Nom <input id="pgName" autocomplete="off" placeholder="Ex : Jeux, Travail…"></label>
+    <label class="fld">Icône (emoji) <input id="pgIcon" autocomplete="off" maxlength="4"></label>
+    <div class="row">
+      <button type="button" class="big" id="pgLeft">◀ Décaler</button>
+      <button type="button" class="big" id="pgRight">Décaler ▶</button>
+      <button type="button" class="big danger" id="pgDel">Supprimer</button>
+    </div>
+    <div class="row"><button type="button" class="big" id="pgCancel">Annuler</button><button type="submit" class="big primary">OK</button></div>
+  </form>
+</div>
+
+<div id="scanModal" class="modal hidden">
+  <div class="scan-wrap">
+    <div class="scan-head"><h3>Applications détectées sur ce PC</h3><input id="scanQ" placeholder="Rechercher…" autocomplete="off"></div>
+    <div class="scan-tabs" id="scanTabs">
+      <button type="button" class="chip on" data-t="all">Tout</button>
+      <button type="button" class="chip" data-t="steam">🎮 Jeux Steam</button>
+      <button type="button" class="chip" data-t="app">💻 Applications</button>
+      <button type="button" class="chip" data-t="store">🛍️ Microsoft Store</button>
+    </div>
+    <div id="scanList" class="scan-list"></div>
+    <div class="row scan-foot">
+      <button type="button" class="big" id="scanAll">Tout cocher</button>
+      <button type="button" class="big" id="scanNone">Tout décocher</button>
+      <button type="button" class="big" id="scanClose">Fermer</button>
+      <button type="button" class="big primary" id="scanAdd">Ajouter (0)</button>
+    </div>
+  </div>
+</div>
+
+<div id="lyModal" class="modal hidden">
+  <div class="ly-wrap">
+    <div class="ly-head"><div><div id="lyTitle" class="ly-t"></div><div id="lyArtist" class="ly-a"></div></div><button type="button" class="big" id="lyClose">Fermer</button></div>
+    <div id="lyBody" class="ly-body"></div>
+  </div>
+</div>
+
+<div id="pfModal" class="modal hidden">
+  <div class="dialog">
+    <h3>Profils</h3>
+    <p class="hint">Un profil retient le fond, les tuiles, la couleur d'accent et les pages affichées.</p>
+    <div id="pfList" class="picklist"></div>
+    <label>Nouveau profil <input id="pfName" placeholder="Jeu, Travail, Soirée…"></label>
+    <div class="row"><button type="button" class="big" id="pfSave">＋ Enregistrer l'état actuel</button><button type="button" class="big primary" id="pfClose">Fermer</button></div>
+  </div>
+</div>
+
+<div id="saver" class="hidden"><div class="svbox"><div class="svt"></div><div class="svd"></div></div></div>
+
+<div id="pick" class="modal hidden">
+  <div class="dialog">
+    <h3 id="pickTitle">Choisir la sortie</h3>
+    <div id="pickList" class="picklist"></div>
+    <div class="row"><button class="big" id="pickCancel">Fermer</button></div>
+  </div>
+</div>
+
+<div id="confirm" class="modal hidden">
+  <div class="dialog">
+    <h3 id="confirmText"></h3>
+    <div class="row">
+      <button class="big" id="confirmNo">Non</button>
+      <button class="big danger" id="confirmYes">Oui</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
